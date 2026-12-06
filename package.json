@@ -120,6 +120,13 @@
       "glob": "^14.0.7",
       "minimatch": "^11.0.10"
     },
-    "brace-expansion": "^5.0.8"
+    "brace-expansion": "^5.0.8",
+    "@decaf-ts/db-decorators": "$@decaf-ts/db-decorators",
+    "@decaf-ts/decoration": "$@decaf-ts/decoration",
+    "@decaf-ts/decorator-validation": "$@decaf-ts/decorator-validation",
+    "@decaf-ts/injectable-decorators": "$@decaf-ts/injectable-decorators",
+    "@decaf-ts/logging": "$@decaf-ts/logging",
+    "@decaf-ts/utils": "$@decaf-ts/utils",
+    "@decaf-ts/for-testing": "$@decaf-ts/for-testing"
   }
 }
