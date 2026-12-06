@@ -1,6 +1,6 @@
 {
   "name": "@decaf-ts/transactional-decorators",
-  "version": "0.15.0",
+  "version": "1.0.0",
   "description": "Locking and transactions",
   "type": "module",
   "exports": {
