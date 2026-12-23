@@ -2,14 +2,18 @@
 
 ## Transactional Decorators
 
-A comprehensive TypeScript library providing transaction management capabilities through decorators, locks, and utilities. This library enables atomic operations, concurrency control, and error handling in your TypeScript applications, ensuring data integrity and thread safety.
+A TypeScript library providing transaction management capabilities through decorators, locks, and utilities. It enables atomic operations, concurrency control, and error handling in TypeScript applications.
 
 > Release docs refreshed on 2025-11-26. See [workdocs/reports/RELEASE_NOTES.md](./workdocs/reports/RELEASE_NOTES.md) for ticket summaries.
 
 ### Core Concepts
 
-*   **`@transactional`**: A method decorator that wraps a method in a transaction, ensuring that it is executed atomically.
-*   **`Transaction` Class**: The core class for managing transaction lifecycle, including creation, execution, and cleanup.
-*   **Locks**: The library provides different lock implementations to control concurrency.
-    *   **`SynchronousLock`**: A simple lock that allows only one transaction to execute at a time.
-    *   **`MultiLock`**: A more advanced lock that allows multiple transactions to execute concurrently, with a configurable limit.
+*   **`@transactional(...data)`**: A method decorator that wraps an async method in a transaction context, handling transaction creation, binding, and release.
+*   **`Transaction` Class**: The core class for managing transaction lifecycle, including creation, execution, queuing, release, and manual `run`/`push` helpers.
+*   **Locks**: Implementations of `TransactionLock` that control concurrency.
+    *   **`Lock`**: A base mutex supporting `acquire()`, `release()`, and `execute(fn)`.
+    *   **`SynchronousLock`**: Queues transactions and allows up to a configurable number to run at once (default `1`), with optional `onBegin`/`onEnd` hooks.
+    *   **`MultiLock`**: Provides independent named locks (`execute(fn, name)`, `acquire(name)`, `release(name)`) so work on different names runs concurrently while the same name serializes.
+*   **`TimeoutError`**: Error raised when `Transaction.globalTimeout` is exceeded.
+
+For Decaf core persistence flows (repositories, model services, adapters), the core package exposes its own `@transactional()` that coordinates the active `ContextLock`. This package provides the standalone transaction wrapper and the lock primitives.
