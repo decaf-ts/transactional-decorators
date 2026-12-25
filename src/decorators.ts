@@ -2,6 +2,7 @@ import { TransactionalKeys } from "./constants";
 import { Decoration, Metadata, method } from "@decaf-ts/decoration";
 import { Transaction } from "./Transaction";
 import { InternalError } from "@decaf-ts/db-decorators";
+import { installTransactionalDecorators } from "./extensions";
 
 /**
  * @description Method decorator that enables transactional behavior
@@ -40,6 +41,7 @@ export function transactional(...data: any[]) {
     return function (target: any, propertyKey?: any, descriptor?: any) {
       if (!descriptor)
         throw new InternalError("This decorator only applies to methods");
+      installTransactionalDecorators();
       method()(target, propertyKey, descriptor);
       Metadata.set(
         target.constructor,

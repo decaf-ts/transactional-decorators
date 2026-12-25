@@ -1,8 +1,8 @@
 import { TransactionLock } from "./interfaces/TransactionLock";
 import { SynchronousLock } from "./locks/SynchronousLock";
 import { DBKeys } from "@decaf-ts/db-decorators";
-import "./overrides";
 import { Metadata } from "@decaf-ts/decoration";
+import { isTransactional, transactionals } from "./introspection";
 import { LoggedClass, getObjectName, Logging } from "@decaf-ts/logging";
 import { TimeoutError } from "./errors";
 
@@ -292,14 +292,14 @@ export class Transaction<R> extends LoggedClass {
       "__transactionTarget",
       typeof DBKeys.ORIGINAL === "string" ? DBKeys.ORIGINAL : "__originalObj",
     ]);
-    const methods = (Metadata.transactionals(target) as string[]) ?? [];
+    const methods = (transactionals(target) as string[]) ?? [];
     const propertyKeys = (Metadata.properties(target) || []).filter(
       (prop) => !reservedProps.has(prop)
     );
     const propertyDesignTypes = new Map<string, boolean>();
     propertyKeys.forEach((prop) => {
       const type = Metadata.type(target, prop);
-      propertyDesignTypes.set(prop, !!type && Metadata.isTransactional(type));
+      propertyDesignTypes.set(prop, !!type && isTransactional(type));
     });
     cached = { methods, propertyKeys, propertyDesignTypes };
     this.metadataCache.set(target, cached);
@@ -354,7 +354,7 @@ export class Transaction<R> extends LoggedClass {
       if (
         value &&
         (typeof value === "object" || typeof value === "function") &&
-        Metadata.isTransactional(value.constructor as any)
+        isTransactional(value.constructor as any)
       ) {
         return true;
       }

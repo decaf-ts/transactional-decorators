@@ -3,6 +3,8 @@ import { Metadata } from "@decaf-ts/decoration";
 export * from "./interfaces";
 export * from "./locks";
 export * from "./overrides";
+export * from "./introspection";
+export * from "./extensions";
 export * from "./constants";
 export * from "./errors";
 export * from "./decorators";
