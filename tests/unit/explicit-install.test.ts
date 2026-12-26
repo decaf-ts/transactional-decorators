@@ -2,11 +2,13 @@ import { Metadata } from "@decaf-ts/decoration";
 import {
   installTransactionalDecorators,
   isTransactional,
+  PACKAGE_NAME,
   SynchronousLock,
   Transaction,
   transactional,
   transactionals,
   uninstallTransactionalDecorators,
+  VERSION,
 } from "../../src";
 
 const metadata = Metadata as any;
@@ -27,6 +29,22 @@ describe("transactional-decorators explicit install contract", () => {
     expect(metadata.transactionals).toBeUndefined();
     expect(transactionals(PlainModel)).toEqual([]);
     expect(isTransactional(PlainModel)).toBe(false);
+    expect(Metadata.libraries()[PACKAGE_NAME]).toBeUndefined();
+  });
+
+  it("installTransactionalDecorators registers the library version idempotently and keeps it after uninstall", () => {
+    const first = installTransactionalDecorators();
+    const second = installTransactionalDecorators();
+    expect(second).toBe(first);
+    expect(Metadata.libraries()[PACKAGE_NAME]).toBe(VERSION);
+
+    uninstallTransactionalDecorators();
+    expect(Metadata.libraries()[PACKAGE_NAME]).toBe(VERSION);
+
+    installTransactionalDecorators();
+    expect(Metadata.libraries()[PACKAGE_NAME]).toBe(VERSION);
+    uninstallTransactionalDecorators();
+    expect(Metadata.libraries()[PACKAGE_NAME]).toBe(VERSION);
   });
 
   it("installs Metadata statics idempotently and uninstalls them cleanly", () => {

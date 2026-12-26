@@ -4,6 +4,30 @@ This guide provides examples of the main features of `@decaf-ts/transactional-de
 
 > Decorator examples require TypeScript `experimentalDecorators` and `emitDecoratorMetadata`, plus `import "reflect-metadata";`.
 
+## Runtime installation and introspection
+
+The package is side-effect free on import. Its idempotent facade installs the
+legacy `Metadata` statics and registers the package version:
+
+```typescript
+import {
+  installTransactionalDecorators,
+  uninstallTransactionalDecorators,
+  transactionals,
+  isTransactional,
+} from "@decaf-ts/transactional-decorators";
+
+installTransactionalDecorators();
+const transactionalMethods = transactionals(AccountService); // ["transfer", ...]
+const isAnyTransactional = isTransactional(AccountService);
+
+uninstallTransactionalDecorators();
+```
+
+`@transactional` calls `installTransactionalDecorators()` automatically before
+writing metadata. Call the facade once at bootstrap when you read metadata
+before any decorator runs.
+
 ## Transactional Decorator
 
 `@transactional(...data)` wraps an async method in a transaction. It returns a Promise that resolves with the method result or rejects with its error, releasing the transaction either way.

@@ -97,10 +97,7 @@
   },
   "main": "./lib/cjs/index.cjs",
   "module": "./lib/esm/index.js",
-  "sideEffects": [
-    "./lib/esm/overrides/index.js",
-    "./lib/cjs/overrides/index.cjs"
-  ],
+  "sideEffects": false,
   "overrides": {
     "open": "^11.0.4",
     "glob": "^14.0.7",
