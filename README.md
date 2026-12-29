@@ -58,6 +58,11 @@ The Transactional Decorators library is a standalone module that provides concur
   - `transactionalSuperCall`, `@Transactional`, `@repository`, `FunctionType`, and the callback-based transaction API are **not** part of the current package; the current API is Promise/async based.
 - **Error handling**:
   - `TimeoutError`: thrown when a transaction exceeds `Transaction.globalTimeout` (milliseconds; `<= 0` disables the timeout).
+- **Import-time runtime behavior**:
+  - Importing the entry point installs `Metadata.transactionals(obj)` (transactional method keys) and `Metadata.isTransactional(obj)` through `src/overrides/overrides.ts`, and registers the package version with `Metadata.registerLibrary(PACKAGE_NAME, VERSION)`.
+  - `package.json#sideEffects` truthfully lists the root barrel and `overrides` modules that perform this import-time registration.
+  - `src/introspection.ts` and `src/extensions.ts` were removed, and `installTransactionalDecorators`/`uninstallTransactionalDecorators` are not part of the API; the SAA-5410 explicit-install architecture was rejected and reverted.
+  - The P2-4 cleanup (callback/super-call transaction APIs removed) and transaction internal metadata caching are preserved.
 
 #### Key Features
 
@@ -76,29 +81,29 @@ This guide provides examples of the main features of `@decaf-ts/transactional-de
 
 > Decorator examples require TypeScript `experimentalDecorators` and `emitDecoratorMetadata`, plus `import "reflect-metadata";`.
 
-## Runtime installation and introspection
+## Runtime behavior and metadata access
 
-The package is side-effect free on import. Its idempotent facade installs the
-legacy `Metadata` statics and registers the package version:
+Importing `@decaf-ts/transactional-decorators` has deliberate, declared side
+effects: `src/overrides/overrides.ts` installs the `Metadata.transactionals`
+and `Metadata.isTransactional` statics and the entry point registers the package
+version with `Metadata.registerLibrary(PACKAGE_NAME, VERSION)`. There is no
+explicit install or uninstall step:
 
 ```typescript
-import {
-  installTransactionalDecorators,
-  uninstallTransactionalDecorators,
-  transactionals,
-  isTransactional,
-} from "@decaf-ts/transactional-decorators";
+import { Metadata } from "@decaf-ts/transactional-decorators";
 
-installTransactionalDecorators();
-const transactionalMethods = transactionals(AccountService); // ["transfer", ...]
-const isAnyTransactional = isTransactional(AccountService);
-
-uninstallTransactionalDecorators();
+// Installed on import; no installTransactionalDecorators() call is needed.
+const transactionalMethods = Metadata.transactionals(AccountService); // ["transfer", ...]
+const isAnyTransactional = Metadata.isTransactional(AccountService);
 ```
 
-`@transactional` calls `installTransactionalDecorators()` automatically before
-writing metadata. Call the facade once at bootstrap when you read metadata
-before any decorator runs.
+`package.json#sideEffects` truthfully lists the root barrel and `overrides`
+modules that perform this import-time registration. The earlier SAA-5410
+explicit-install design (`installTransactionalDecorators()` /
+`uninstallTransactionalDecorators()`, `src/introspection.ts`, and
+`src/extensions.ts`) was rejected and reverted; consumers read the `Metadata`
+statics directly instead of calling an installer. The P2-4 cleanup (removed
+legacy callback/super-call decorators and APIs) remains in place.
 
 ## Transactional Decorator
 
